@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PET Reading Test 1 Part 1</title>
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#74ebd5,#ACB6E5);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+h1{text-align:center}
+.question{margin-bottom:15px;padding:10px;border-bottom:1px solid #ddd}
+button{
+    padding:10px 15px;
+    margin:10px 5px;
+    border:none;
+    border-radius:5px;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#0056b3}
+input{padding:8px;margin:5px;width:90%}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+table,th,td{border:1px solid #ddd}
+th,td{padding:8px;text-align:center}
+.correct{color:green}
+.wrong{color:red}
+@media(max-width:600px){
+    .container{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="startScreen">
+    <h1>PET Reading Test</h1>
+    <input id="name" placeholder="Họ tên"><br>
+    <input id="class" placeholder="Lớp"><br>
+    <button onclick="startTest()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none">
+    <h1>63 Câu hỏi</h1>
+    <form id="quizForm"></form>
+    <button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="resultScreen" style="display:none">
+    <h2>Kết quả</h2>
+    <div id="result"></div>
+    <button onclick="location.reload()">Làm lại</button>
+    <button onclick="clearTable()">Xóa bảng</button>
+
+    <h3>Bảng tổng hợp</h3>
+    <table id="scoreTable">
+        <thead>
+            <tr>
+                <th>STT</th><th>Họ tên</th><th>Lớp</th>
+                <th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+// DANH SÁCH TỪ
+const words = [
+"lost","floppy disc","contain","important","hand in","office","student",
+"deposit","locker","key","refund","replace","charge","collect","concert",
+"T-shirt","purple","colour","size","garden party","weather","hall",
+"refreshments","aunt","neat","tidy","fitness centre","weekend","evening",
+"August","course","drawing","skill","particularly","style","clothes",
+"confident","superhero","create","display","material","design","exhibition",
+"talented","develop","equipment","prepare","printing","produce","admire",
+"creative","concentrate","gallery","technology","photographer","jewellery",
+"model","fashion","sportwear","natural","cartoon","imagination","character","film"
+];
+
+// nghĩa đúng
+const meanings = {
+"lost":"bị mất","floppy disc":"đĩa mềm","contain":"chứa đựng",
+"important":"quan trọng","hand in":"nộp","office":"văn phòng",
+"student":"học sinh","deposit":"đặt cọc","locker":"tủ khóa",
+"key":"chìa khóa","refund":"hoàn tiền","replace":"thay thế",
+"charge":"tính phí","collect":"thu thập","concert":"buổi hòa nhạc",
+"T-shirt":"áo phông","purple":"màu tím","colour":"màu sắc",
+"size":"kích cỡ","garden party":"tiệc ngoài trời","weather":"thời tiết",
+"hall":"hội trường","refreshments":"đồ ăn nhẹ","aunt":"cô/dì",
+"neat":"gọn gàng","tidy":"ngăn nắp","fitness centre":"trung tâm thể hình",
+"weekend":"cuối tuần","evening":"buổi tối","August":"tháng 8",
+"course":"khóa học","drawing":"vẽ","skill":"kỹ năng",
+"particularly":"đặc biệt","style":"phong cách","clothes":"quần áo",
+"confident":"tự tin","superhero":"siêu anh hùng","create":"tạo ra",
+"display":"trưng bày","material":"chất liệu","design":"thiết kế",
+"exhibition":"triển lãm","talented":"tài năng","develop":"phát triển",
+"equipment":"thiết bị","prepare":"chuẩn bị","printing":"in ấn",
+"produce":"sản xuất","admire":"ngưỡng mộ","creative":"sáng tạo",
+"concentrate":"tập trung","gallery":"phòng trưng bày","technology":"công nghệ",
+"photographer":"nhiếp ảnh gia","jewellery":"trang sức","model":"người mẫu",
+"fashion":"thời trang","sportwear":"đồ thể thao","natural":"tự nhiên",
+"cartoon":"phim hoạt hình","imagination":"trí tưởng tượng",
+"character":"nhân vật","film":"bộ phim"
+};
+
+// tạo câu hỏi
+function startTest(){
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("quizScreen").style.display="block";
+
+    let form = document.getElementById("quizForm");
+
+    words.forEach((word,i)=>{
+        let options = Object.values(meanings).sort(()=>0.5-Math.random()).slice(0,3);
+        if(!options.includes(meanings[word])) options[0]=meanings[word];
+        options.sort(()=>0.5-Math.random());
+
+        let html = `<div class="question">
+        <b>Câu ${i+1}: ${word}</b><br>`;
+        ["A","B","C","D"].forEach((l,idx)=>{
+            html += `<label><input type="radio" name="q${i}" value="${options[idx]}"> ${l}. ${options[idx]}</label><br>`;
+        });
+        html += "</div>";
+        form.innerHTML += html;
+    });
+}
+
+// chấm bài
+function submitQuiz(){
+    let correct=0;
+    let resultHTML="";
+    words.forEach((w,i)=>{
+        let ans = document.querySelector(`input[name=q${i}]:checked`);
+        if(ans){
+            if(ans.value===meanings[w]){
+                correct++;
+                resultHTML+=`<p class='correct'>Câu ${i+1}: Đúng</p>`;
+            }else{
+                resultHTML+=`<p class='wrong'>Câu ${i+1}: Sai (${meanings[w]})</p>`;
+            }
+        }
+    });
+
+    let score = (correct/63*10).toFixed(2);
+
+    document.getElementById("quizScreen").style.display="none";
+    document.getElementById("resultScreen").style.display="block";
+
+    document.getElementById("result").innerHTML=
+    `<h3>Đúng: ${correct}/63</h3>
+     <h3>Điểm: ${score}</h3>` + resultHTML;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+// lưu kết quả
+function saveResult(correct,score){
+    let data = JSON.parse(localStorage.getItem("scores")||"[]");
+    data.push({
+        name:document.getElementById("name").value,
+        class:document.getElementById("class").value,
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("scores",JSON.stringify(data));
+}
+
+// load bảng
+function loadTable(){
+    let data = JSON.parse(localStorage.getItem("scores")||"[]");
+    let tbody = document.querySelector("#scoreTable tbody");
+    tbody.innerHTML="";
+    data.forEach((d,i)=>{
+        tbody.innerHTML+=`<tr>
+        <td>${i+1}</td><td>${d.name}</td><td>${d.class}</td>
+        <td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+// xóa bảng
+function clearTable(){
+    localStorage.removeItem("scores");
+    loadTable();
+}
+</script>
+
+</body>
+</html>
